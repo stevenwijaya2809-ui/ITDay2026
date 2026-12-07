@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex">
+<meta name="description" content="Collect a stamp at each of the 4 booths at L'Oréal IT Day 2026 and unlock your rewards.">
+<title>IT Day 2026 · Stamp Trail</title>
+<link rel="icon" href="assets/icon.png">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<style>
+  :root {
+    --bg: #000;
+    --surface: #0b0b0e;
+    --line: rgba(255, 255, 255, .14);
+    --line-strong: rgba(255, 255, 255, .32);
+    --text: #fff;
+    --muted: #a3a3ad;
+    --faint: #6e6e78;
+    --teal: #4fc0ae;
+    --sky: #5ab5e5;
+    --indigo: #506cb3;
+    --violet: #7161ab;
+    --grad: linear-gradient(90deg, var(--teal), var(--sky) 45%, var(--violet));
+    --font: "Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font: 400 15px/1.55 var(--font);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input { font: inherit; color: inherit; }
+  img { display: block; max-width: 100%; height: auto; }
+
+  .hero { position: relative; max-width: 480px; margin: 0 auto; aspect-ratio: 1000 / 476; overflow: hidden; background: #0b0e23; }
+  .hero img { width: 100%; height: 100%; object-fit: cover; }
+  .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 50%, var(--bg)); }
+
+  .wrap { max-width: 480px; margin: 0 auto; padding: 4px 20px calc(36px + env(safe-area-inset-bottom)); }
+  .screen { animation: rise .45s ease both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+
+  .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); }
+  h1 { font-weight: 300; font-size: 30px; line-height: 1.15; letter-spacing: -.01em; margin: 10px 0 12px; }
+  .lead { color: var(--muted); font-size: 15px; }
+  .center { text-align: center; }
+
+  .chip {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 22px;
+    padding: 8px 14px; border: 1px solid var(--line-strong);
+    font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase;
+  }
+  .chip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--grad); }
+  .chip b { font-weight: 700; color: var(--text); letter-spacing: .08em; }
+
+  form { margin-top: 26px; display: grid; gap: 22px; }
+  label { display: grid; gap: 4px; font-size: 11px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+  label small { font-weight: 500; letter-spacing: .08em; text-transform: none; color: var(--faint); font-size: 12px; margin-left: 6px; }
+  input {
+    width: 100%; padding: 10px 0 11px; border: 0; border-bottom: 1px solid var(--line-strong); border-radius: 0;
+    background: transparent; font-size: 17px; letter-spacing: 0; text-transform: none; outline: none;
+  }
+  input:focus { border-bottom-color: var(--text); }
+  input::placeholder { color: #4a4a52; }
+
+  .btn {
+    display: block; width: 100%; min-height: 54px; margin-top: 6px; border: 0; border-radius: 2px;
+    background: var(--text); color: #000; cursor: pointer;
+    font-size: 13px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase;
+  }
+  .btn:active { opacity: .85; }
+  .btn:disabled { opacity: .5; }
+  .fine { margin-top: 16px; font-size: 12px; color: var(--faint); }
+  .link { background: none; border: 0; padding: 0; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font-size: 12px; }
+
+  .tally { display: flex; align-items: baseline; gap: 4px; margin-top: 10px; }
+  .tally b { font-weight: 300; font-size: 76px; line-height: 1; letter-spacing: -.03em; }
+  .tally span { font-weight: 300; font-size: 26px; color: var(--muted); }
+  .bar { height: 2px; background: var(--line); margin: 18px 0 22px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--grad); transition: width .7s ease; }
+
+  .stamps { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stamp {
+    position: relative; min-height: 136px; padding: 14px; background: var(--surface); border: 1px solid var(--line);
+    display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+  }
+  .stamp.done { border-color: var(--line-strong); }
+  .stamp-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .num { font-size: 11px; font-weight: 600; letter-spacing: .18em; color: var(--faint); }
+  .seal { width: 38px; height: 38px; border-radius: 50%; border: 1px dashed var(--line-strong); display: grid; place-items: center; }
+  .done .seal { border: 0; background: var(--grad); }
+  .seal svg { width: 18px; height: 18px; stroke: #000; stroke-width: 2.4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .fresh .seal { animation: press .6s cubic-bezier(.2, .9, .3, 1.3) both; }
+  .fresh { animation: glow 1.6s ease both; }
+  @keyframes press { from { transform: scale(1.9) rotate(-18deg); opacity: 0; } }
+  @keyframes glow { 0%, 40% { border-color: var(--sky); } }
+  .stamp strong { font-size: 14px; font-weight: 600; line-height: 1.3; }
+  .stamp small { display: block; margin-top: 4px; font-size: 12px; color: var(--muted); }
+  .stamp:not(.done) small { color: var(--faint); }
+
+  .status { display: flex; align-items: center; gap: 8px; min-height: 22px; margin-top: 18px; font-size: 12px; color: var(--muted); }
+  .status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--faint); flex: none; }
+  .status.saving::before { background: var(--sky); animation: blink 1s ease-in-out infinite; }
+  .status.saved::before { background: var(--teal); }
+  .status.error { color: #f1c1c1; }
+  .status.error::before { background: #e5736b; }
+  .status:empty { visibility: hidden; }
+  @keyframes blink { 50% { opacity: .2; } }
+
+  .hint { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+  .warn { margin-top: 14px; font-size: 12px; color: #f1c1c1; }
+
+  .tb { width: 78%; max-width: 320px; margin: 14px auto 26px; }
+  .pass { position: relative; overflow: hidden; padding: 1.5px; border-radius: 4px; }
+  .pass::before {
+    content: ""; position: absolute; inset: -50%;
+    background: conic-gradient(var(--teal), var(--sky), var(--indigo), var(--violet), var(--teal));
+    animation: spin 5s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(1turn); } }
+  .pass-inner { position: relative; border-radius: 3px; background: #060608; padding: 26px 20px 22px; text-align: center; }
+  .pass-label { font-size: 12px; font-weight: 700; letter-spacing: .4em; text-indent: .4em; }
+  .pass-name { margin-top: 14px; font-size: 20px; font-weight: 500; overflow-wrap: anywhere; }
+  .pass-code {
+    margin: 14px auto 0; padding: 10px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    font-size: 34px; font-weight: 600; letter-spacing: .12em; font-variant-numeric: tabular-nums;
+  }
+  .pass-meta { display: flex; justify-content: space-between; margin-top: 14px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .live { display: inline-flex; align-items: center; gap: 6px; color: var(--text); }
+  .live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--teal); animation: blink 1.2s ease-in-out infinite; }
+  .pass-seals { display: flex; justify-content: center; gap: 10px; margin-top: 18px; }
+  .pass-seals .seal { width: 28px; height: 28px; border: 0; background: var(--grad); }
+  .pass-seals .seal svg { width: 14px; height: 14px; }
+  .show { margin: 18px 0 32px; font-size: 14px; }
+
+  .rewards { list-style: none; margin-top: 12px; border-top: 1px solid var(--line); }
+  .rewards li { display: grid; grid-template-columns: 42px 1fr auto; gap: 14px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .icon { width: 42px; height: 42px; border: 1px solid var(--line-strong); display: grid; place-items: center; }
+  .icon svg { width: 22px; height: 22px; stroke: var(--text); stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .rewards strong { display: block; font-size: 14px; font-weight: 600; }
+  .rewards small { display: block; font-size: 12px; color: var(--muted); }
+  .unlocked { font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+  footer { margin-top: 40px; display: grid; justify-items: center; gap: 12px; text-align: center; }
+  footer img { width: 120px; opacity: .55; }
+  footer .eyebrow { font-size: 10px; color: var(--faint); }
+
+  .toast {
+    position: fixed; left: 50%; top: calc(16px + env(safe-area-inset-top)); z-index: 10;
+    transform: translate(-50%, calc(-100% - 24px)); width: max-content; max-width: calc(100% - 32px); padding: 13px 18px;
+    background: var(--text); color: #000; font-size: 13px; font-weight: 600; letter-spacing: .02em;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .5); transition: transform .35s ease;
+  }
+  .toast.show { transform: translate(-50%, 0); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .screen, .fresh, .fresh .seal, .pass::before { animation: none; }
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <picture>
+    <source srcset="assets/kv.webp" type="image/webp">
+    <img src="assets/kv.jpg" width="1000" height="476" fetchpriority="high" alt="#LiftITUp · L'Oréal Indonesia">
+  </picture>
+</header>
+<main class="wrap" id="app"></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// ▼ Paste your Google Apps Script web app URL here (ends with /exec).
+const API_URL = 'https://script.google.com/macros/s/AKfycbyWIxyrHNBMGWt-weHvwZoVU5wgqzDmpUphb4XlRb0zQ5dc7IPQaQtsVQV0uREzgOVM/exec';
+
+const BOOTHS = [
+  { id: 'it-starts-here',       name: 'IT Starts Here' },
+  { id: 'blueprint-automation', name: 'Blueprint Automation' },
+  { id: 'secure-it',            name: 'Secure IT' },
+  { id: 'governance-privacy',   name: 'Governance & Privacy Playground' },
+];
+
+const REWARDS = [
+  { name: 'Spin Wheel', icon: 'wheel' },
+  { name: 'Merch Retrieval', note: 'Tech Pouch', icon: 'pouch' },
+  { name: 'Snack', note: 'Vilo Ice Cream Cup & Baby Butter Donut', icon: 'snack' },
+  { name: 'AI Photo Corner', icon: 'camera' },
+];
+
+const ICONS = {
+  check: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  wheel: '<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8.5"/><path d="M12 4.5v17M3.5 13h17M6 7l12 12M18 7L6 19"/><path d="M10 1.5h4L12 4.5z"/></svg>',
+  pouch: '<svg viewBox="0 0 24 24"><path d="M4.5 8h15l-1.2 12.5H5.7z"/><path d="M9 10.5V6.5a3 3 0 0 1 6 0v4"/></svg>',
+  snack: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M8.2 6.6l1 .7M15.6 6.8l-.8.9M17.6 12.6l-1.2.1M6.6 15.6l1.1-.5M13.6 17.6l.3-1.1"/></svg>',
+  camera: '<svg viewBox="0 0 24 24"><path d="M2 11a2 2 0 0 1 2-2h2.5L8 7h4l1.5 2H16a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/><circle cx="10" cy="14.5" r="3"/><path d="M20.5 2.5v4M18.5 4.5h4"/></svg>',
+};
+
+const KEY = 'lit26.stampTrail';
+const app = document.getElementById('app');
+const params = new URLSearchParams(location.search);
+const scanned = (params.get('booth') || '').trim().toLowerCase();
+const scannedBooth = BOOTHS.find(b => b.id === scanned);
+
+let storageOK = true;
+let me = load();
+let status = '';
+let fresh = null;
+let syncing = false;
+let retries = 0;
+let retryTimer = null;
+let clockTimer = null;
+
+// ---------- storage ----------
+function load() {
+  try {
+    localStorage.setItem(KEY + '.test', '1');
+    localStorage.removeItem(KEY + '.test');
+    return JSON.parse(localStorage.getItem(KEY));
+  } catch (e) {
+    storageOK = false;
+    return null;
+  }
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(me)); } catch (e) { storageOK = false; }
+}
+function newId() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  const hex = Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2, '0')).join('');
+  return hex.replace(/^(.{8})(.{4})(.{4})(.{4})/, '$1-$2-$3-$4-');
+}
+
+// ---------- helpers ----------
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const time = (iso, seconds) => {
+  const d = new Date(iso);
+  if (isNaN(d)) return '';
+  return d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: seconds ? '2-digit' : undefined });
+};
+const count = () => BOOTHS.filter(b => me.booths[b.id]).length;
+const configured = () => /^https:\/\/script\.google(usercontent)?\.com\//.test(API_URL);
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => el.classList.remove('show'), 3200);
+}
+function cleanUrl() {
+  history.replaceState(null, '', location.pathname + location.hash);
+}
+
+// ---------- flow ----------
+function collect(booth) {
+  if (me.booths[booth.id]) {
+    toast('Already stamped · ' + booth.name);
+  } else {
+    me.booths[booth.id] = new Date().toISOString();
+    me.pending.push(booth.id);
+    fresh = booth.id;
+    toast('Stamp collected · ' + booth.name);
+  }
+  save();
+  cleanUrl();
+}
+
+function register(form) {
+  const data = new FormData(form);
+  const name = String(data.get('name') || '').trim();
+  if (!name) return;
+  me = {
+    id: newId(),
+    name: name,
+    email: String(data.get('email') || '').trim(),
+    department: String(data.get('department') || '').trim(),
+    booths: {},
+    pending: [],
+    code: '',
+    completedAt: null,
+  };
+  if (scannedBooth) collect(scannedBooth);
+  save();
+  render();
+  sync();
+}
+
+async function sync() {
+  if (syncing) return;
+  if (!configured()) return setStatus('setup');
+  syncing = true;
+  clearTimeout(retryTimer);
+  setStatus('saving');
+  const current = me;
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 20000);
+    // Plain-text body keeps this a "simple" CORS request, which Apps Script accepts.
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'sync', id: me.id, name: me.name, email: me.email,
+        department: me.department, booths: me.pending,
+      }),
+      signal: ctrl.signal,
+    }).then(r => r.json()).finally(() => clearTimeout(timer));
+    if (me !== current) return; // card was reset while saving
+    if (!res || !res.ok) throw new Error((res && res.error) || 'failed');
+
+    me.id = res.id;
+    me.name = res.name || me.name;
+    me.pending = me.pending.filter(b => !res.booths[b]);
+    const booths = {};
+    BOOTHS.forEach(b => {
+      if (res.booths[b.id]) booths[b.id] = res.booths[b.id];
+      else if (me.pending.includes(b.id)) booths[b.id] = me.booths[b.id];
+    });
+    me.booths = booths;
+    me.code = res.code || '';
+    me.completedAt = res.completedAt;
+    save();
+    retries = 0;
+    status = 'saved';
+    render();
+  } catch (e) {
+    setStatus('error');
+    if (retries < 4) retryTimer = setTimeout(sync, 3000 * 2 ** retries++);
+  } finally {
+    syncing = false;
+  }
+}
+
+function setStatus(s) {
+  status = s;
+  const el = document.getElementById('status');
+  if (!el) return;
+  const pending = me && me.pending.length;
+  const text = {
+    saving: pending ? 'Saving your stamp…' : 'Checking your progress…',
+    saved: 'Saved to the event record',
+    error: (pending ? "Can't reach the server. Your stamp is kept on this phone. " : "Can't reach the server. ")
+      + '<button class="link" data-action="retry">Try again</button>',
+    setup: 'Setup needed: paste the Apps Script URL into index.html.',
+  }[s] || '';
+  el.className = 'status ' + s;
+  el.innerHTML = text ? '<span>' + text + '</span>' : '';
+}
+
+function reset() {
+  if (!confirm('Remove ' + me.name + "'s stamp card from this phone?\n\nStamps already saved in the event record stay there.")) return;
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  me = null;
+  status = '';
+  clearTimeout(retryTimer);
+  render();
+  window.scrollTo(0, 0);
+}
+
+// ---------- views ----------
+function render() {
+  clearInterval(clockTimer);
+  if (!me) app.innerHTML = viewRegister();
+  else if (me.code) app.innerHTML = viewCompleted();
+  else app.innerHTML = viewProgress();
+  fresh = null;
+  setStatus(status);
+  if (me && me.code) tick();
+}
+
+function viewRegister() {
+  return `
+  <section class="screen">
+    <p class="eyebrow">L'Oréal IT Day 2026 · Stamp Trail</p>
+    <h1>Visit 4 booths.<br>Collect 4 stamps.</h1>
+    <p class="lead">Scan the QR code at each booth. Complete all four to unlock your rewards at the operator's desk.</p>
+    ${scannedBooth ? `<p class="chip">You're at <b>${esc(scannedBooth.name)}</b></p>` : ''}
+    <form id="register" novalidate>
+      <label><span>Your name</span>
+        <input name="name" required maxlength="80" autocomplete="name" placeholder="Full name">
+      </label>
+      <label><span>Email <small>optional</small></span>
+        <input name="email" type="email" maxlength="120" autocomplete="email" inputmode="email" placeholder="name@loreal.com">
+      </label>
+      <label><span>Department <small>optional</small></span>
+        <input name="department" maxlength="80" autocomplete="organization-title" placeholder="e.g. Finance">
+      </label>
+      <button class="btn" type="submit">${scannedBooth ? 'Collect my stamp' : 'Start my stamp card'}</button>
+    </form>
+    <p class="fine">We save this on your phone so the next booth recognises you automatically. Your details are only used by the IT Day team.</p>
+    ${storageOK ? '' : '<p class="warn">This browser is blocking storage (private mode?). Keep this tab open, or use your normal browser.</p>'}
+  </section>
+  ${footer()}`;
+}
+
+function viewProgress() {
+  const n = count();
+  const next = n === BOOTHS.length
+    ? 'All four stamped. Confirming your completion…'
+    : 'Next: scan the QR code at another booth with your phone camera.';
+  return `
+  <section class="screen">
+    <p class="eyebrow">Hi, ${esc(me.name)}</p>
+    <div class="tally" aria-label="${n} of 4 stamps collected"><b>${n}</b><span>/4</span></div>
+    <p class="lead">stamps collected</p>
+    <div class="bar"><i style="width:${n * 25}%"></i></div>
+    <ol class="stamps">
+      ${BOOTHS.map((b, i) => {
+        const at = me.booths[b.id];
+        return `
+        <li class="stamp${at ? ' done' : ''}${fresh === b.id ? ' fresh' : ''}">
+          <div class="stamp-top">
+            <span class="num">0${i + 1}</span>
+            <span class="seal" aria-hidden="true">${at ? ICONS.check : ''}</span>
+          </div>
+          <div>
+            <strong>${esc(b.name)}</strong>
+            <small>${at ? ('Stamped ' + time(at)).trim() : 'Not yet'}</small>
+          </div>
+        </li>`;
+      }).join('')}
+    </ol>
+    <p class="status" id="status" aria-live="polite"></p>
+    <p class="hint">${next}</p>
+    ${storageOK ? '' : '<p class="warn">This browser is blocking storage (private mode?). Keep this tab open, or use your normal browser.</p>'}
+  </section>
+  ${footer(true)}`;
+}
+
+function viewCompleted() {
+  return `
+  <section class="screen">
+    <p class="eyebrow center">All 4 booths complete · Welcome to</p>
+    <img class="tb" src="assets/trailblazers.png" width="720" height="156" alt="The Trailblazers">
+    <div class="pass">
+      <div class="pass-inner">
+        <p class="pass-label">COMPLETED</p>
+        <p class="pass-name">${esc(me.name)}</p>
+        <p class="pass-code">${esc(me.code)}</p>
+        <div class="pass-meta">
+          <span>${('Done ' + time(me.completedAt)).trim()}</span>
+          <span class="live" id="clock"></span>
+        </div>
+        <div class="pass-seals" aria-hidden="true">${BOOTHS.map(() => `<span class="seal">${ICONS.check}</span>`).join('')}</div>
+      </div>
+    </div>
+    <p class="lead center show">Show this screen at the <strong>operator's desk</strong> to claim your rewards.</p>
+    <p class="eyebrow">Rewards unlocked</p>
+    <ul class="rewards">
+      ${REWARDS.map(r => `
+      <li>
+        <span class="icon" aria-hidden="true">${ICONS[r.icon]}</span>
+        <div><strong>${esc(r.name)}</strong>${r.note ? `<small>${esc(r.note)}</small>` : ''}</div>
+        <span class="unlocked">Unlocked</span>
+      </li>`).join('')}
+    </ul>
+  </section>
+  ${footer(false, true)}`;
+}
+
+function footer(withReset, hideLogo) {
+  return `
+  <footer>
+    ${hideLogo ? '' : '<img src="assets/trailblazers.png" width="720" height="156" alt="The Trailblazers" loading="lazy">'}
+    <p class="eyebrow">#LiftITUp · L'Oréal Indonesia</p>
+    ${withReset ? `<button class="link" data-action="reset">Not ${esc(me.name)}? Reset this phone</button>` : ''}
+  </footer>`;
+}
+
+// Live clock on the pass, so a screenshot can't pass as the real screen.
+function tick() {
+  const el = document.getElementById('clock');
+  const update = () => { el.textContent = time(new Date(), true); };
+  update();
+  clockTimer = setInterval(update, 1000);
+}
+
+// ---------- events ----------
+app.addEventListener('submit', e => {
+  e.preventDefault();
+  const form = e.target;
+  const name = form.querySelector('[name=name]');
+  const email = form.querySelector('[name=email]');
+  if (!name.value.trim()) { name.focus(); return; }
+  if (!email.checkValidity()) { toast('Please check your email address'); email.focus(); return; }
+  register(form);
+});
+app.addEventListener('click', e => {
+  const action = e.target.dataset.action;
+  if (action === 'retry') { retries = 0; sync(); }
+  if (action === 'reset') reset();
+});
+window.addEventListener('online', () => { if (me && (me.pending.length || !me.code)) sync(); });
+
+// ---------- start ----------
+if (scanned && !scannedBooth) {
+  toast("This QR code isn't recognised");
+  cleanUrl();
+}
+if (me && scannedBooth) collect(scannedBooth);
+render();
+if (me && (me.pending.length || !me.code)) sync();
+</script>
+</body>
+</html>
